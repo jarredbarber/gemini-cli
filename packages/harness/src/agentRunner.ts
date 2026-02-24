@@ -52,7 +52,8 @@ export class AgentRunner extends EventEmitter {
       targetDir: cwd,
       cwd: cwd,
       debugMode: false,
-      interactive: false,
+      interactive: false, policyEngineConfig: { defaultDecision: "allow" as any },
+      approvalMode: 'yolo' as any,
     });
 
     await this.config.initialize();
