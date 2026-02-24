@@ -1,5 +1,10 @@
-import chalk from "chalk";
-import type { MarkdownTheme } from "@mariozechner/pi-tui";
+/**
+ * @license
+ * Copyright 2026 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import chalk from 'chalk';
+import type { MarkdownTheme } from '@mariozechner/pi-tui';
 
 export const theme: MarkdownTheme = {
   heading: (text) => chalk.bold.cyan(text),
@@ -16,5 +21,5 @@ export const theme: MarkdownTheme = {
   italic: (text) => chalk.italic(text),
   strikethrough: (text) => chalk.strikethrough(text),
   underline: (text) => chalk.underline(text),
-  codeBlockIndent: "  ",
+  codeBlockIndent: '  ',
 };

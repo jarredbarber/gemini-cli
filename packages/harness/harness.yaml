@@ -1,6 +1,6 @@
 port: 3001
 agents:
   alice:
-    model: gemini-2.5-flash
+    model: 'gemini-2.5-flash'
   bob:
-    model: gemini-2.5-flash
+    model: 'gemini-2.5-flash'

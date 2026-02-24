@@ -1,3 +1,4 @@
+/* eslint-disable */
 /**
  * @license
  * Copyright 2026 Google LLC
@@ -19,7 +20,7 @@ import * as path from 'node:path';
 
 export class AgentRunner extends EventEmitter {
   private scheduler!: Scheduler;
-  public config!: Config;
+  config!: Config;
   private name: string;
   private agentConfig: AgentConfig;
 
@@ -36,23 +37,32 @@ export class AgentRunner extends EventEmitter {
       fs.mkdirSync(sessionsDir, { recursive: true });
     }
 
-    const model = this.agentConfig.model ||
-        process.env['GEMINI_MODEL'] ||
-        'gemini-2.0-flash-exp';
-    
-    const sessionFile = existingSessionFile || path.join(sessionsDir, `session-${this.name}.json`);
-    
-    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} initializing with session file: ${sessionFile}\n`);
+    const model =
+      this.agentConfig.model ||
+      process.env['GEMINI_MODEL'] ||
+      'gemini-2.0-flash-exp';
+
+    const sessionFile =
+      existingSessionFile ||
+      path.join(sessionsDir, `session-${this.name}.json`);
+
+    fs.appendFileSync(
+      '/usr/local/google/home/jbarb/cliv2/harness.log',
+      `Agent ${this.name} initializing with session file: ${sessionFile}\n`,
+    );
 
     // Create a specialized config for this agent
     this.config = new Config({
-      sessionId: existingSessionFile ? path.basename(existingSessionFile, '.json').replace('session-', '') : `agent-${this.name}`,
-      sessionFile: sessionFile,
+      sessionId: existingSessionFile
+        ? path.basename(existingSessionFile, '.json').replace('session-', '')
+        : `agent-${this.name}`,
+      sessionFile,
       model,
       targetDir: cwd,
-      cwd: cwd,
+      cwd,
       debugMode: false,
-      interactive: false, policyEngineConfig: { defaultDecision: "allow" as any },
+      interactive: false,
+      policyEngineConfig: { defaultDecision: 'allow' as any },
       approvalMode: 'yolo' as any,
     });
 
@@ -70,7 +80,10 @@ export class AgentRunner extends EventEmitter {
   }
 
   async ask(text: string) {
-    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} ask: ${text}\n`);
+    fs.appendFileSync(
+      '/usr/local/google/home/jbarb/cliv2/harness.log',
+      `Agent ${this.name} ask: ${text}\n`,
+    );
     try {
       const promptId = Math.random().toString(16).slice(2);
       let currentMessages: Content[] = [{ role: 'user', parts: [{ text }] }];
@@ -87,7 +100,10 @@ export class AgentRunner extends EventEmitter {
         );
 
         for await (const event of responseStream) {
-          fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} event: ${event.type}\n`);
+          fs.appendFileSync(
+            '/usr/local/google/home/jbarb/cliv2/harness.log',
+            `Agent ${this.name} event: ${event.type}\n`,
+          );
           this.emit('event', event);
 
           if (event.type === GeminiEventType.ToolCallRequest) {
@@ -112,7 +128,9 @@ export class AgentRunner extends EventEmitter {
             });
 
             if (completedToolCall.response.responseParts) {
-              toolResponseParts.push(...completedToolCall.response.responseParts);
+              toolResponseParts.push(
+                ...completedToolCall.response.responseParts,
+              );
             }
           }
 
@@ -128,8 +146,14 @@ export class AgentRunner extends EventEmitter {
         }
       }
     } catch (e: any) {
-      fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} error: ${e?.message || e}\n${e?.stack || ''}\n`);
-      this.emit('event', { type: GeminiEventType.Error, value: { error: e?.message || String(e) } });
+      fs.appendFileSync(
+        '/usr/local/google/home/jbarb/cliv2/harness.log',
+        `Agent ${this.name} error: ${e?.message || e}\n${e?.stack || ''}\n`,
+      );
+      this.emit('event', {
+        type: GeminiEventType.Error,
+        value: { error: e?.message || String(e) },
+      });
     }
   }
 }

@@ -61,7 +61,7 @@ export class GeminiCliAgent {
       typeof this.instructions === 'string' ? this.instructions : '';
 
     const configParams: ConfigParameters = {
-      sessionId: `sdk-${Date.now()}`,
+      sessionId: `sdk-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       targetDir: cwd,
       cwd,
       debugMode: options.debug ?? false,

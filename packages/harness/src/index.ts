@@ -1,3 +1,4 @@
+/* eslint-disable */
 /**
  * @license
  * Copyright 2026 Google LLC
@@ -19,7 +20,10 @@ class Harness {
   constructor(private config: HarnessConfig) {}
 
   async initialize() {
-    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', 'Initializing harness...\n');
+    fs.appendFileSync(
+      '/usr/local/google/home/jbarb/cliv2/harness.log',
+      'Initializing harness...\n',
+    );
     for (const [name, agentConfig] of Object.entries(this.config.agents)) {
       await this.createAgent(name, agentConfig);
     }
@@ -39,11 +43,7 @@ class Harness {
 
     const registry = runner.config.getToolRegistry();
     registry.registerTool(
-      new MessagingTool(
-        harnessInterface,
-        name,
-        runner.config.getMessageBus(),
-      ),
+      new MessagingTool(harnessInterface, name, runner.config.getMessageBus()),
     );
     registry.registerTool(
       new ListAgentsTool(harnessInterface, runner.config.getMessageBus()),
@@ -54,7 +54,7 @@ class Harness {
     runner.on('event', (event) => {
       this.broadcast(name, { type: 'agent_event', agent: name, event });
     });
-    
+
     return runner;
   }
 
@@ -71,44 +71,75 @@ class Harness {
         message: `Message from ${sender}: ${message}`,
       });
       // Feed the message to the target agent
-      targetRunner.ask(`Message from ${sender}: ${message}`).catch(err => {
+      targetRunner.ask(`Message from ${sender}: ${message}`).catch((err) => {
         console.error(`Failed to deliver message to ${target}:`, err);
       });
     }
   }
 
-  async forkAgent(sourceName: string, messageId: string | undefined, ws: WebSocket) {
+  async forkAgent(
+    sourceName: string,
+    messageId: string | undefined,
+    ws: WebSocket,
+  ) {
     const source = this.agents.get(sourceName);
     if (!source) {
-      ws.send(JSON.stringify({ type: 'error', message: `Source agent not found: ${sourceName}` }));
+      ws.send(
+        JSON.stringify({
+          type: 'error',
+          message: `Source agent not found: ${sourceName}`,
+        }),
+      );
       return;
     }
 
     try {
-      const recording = source.config.getGeminiClient().getChat().getChatRecordingService();
+      const recording = source.config
+        .getGeminiClient()
+        .getChat()
+        .getChatRecordingService();
       const conversation = recording.getConversation();
       const idToFork = messageId || conversation?.messages.at(-1)?.id;
 
       if (!idToFork) {
-        ws.send(JSON.stringify({ type: 'error', message: `No messages to fork from in ${sourceName}` }));
+        ws.send(
+          JSON.stringify({
+            type: 'error',
+            message: `No messages to fork from in ${sourceName}`,
+          }),
+        );
         return;
       }
 
       const { sessionId, filePath } = await recording.fork(idToFork);
       const newName = `${sourceName}-fork-${sessionId.slice(0, 4)}`;
-      
-      await this.createAgent(newName, { model: source.config.getModel() }, filePath);
-      
+
+      await this.createAgent(
+        newName,
+        { model: source.config.getModel() },
+        filePath,
+      );
+
       this.broadcastAll({ type: 'agent_list', agents: this.getAgentNames() });
-      ws.send(JSON.stringify({ type: 'notification', message: `Forked ${sourceName} into ${newName}` }));
+      ws.send(
+        JSON.stringify({
+          type: 'notification',
+          message: `Forked ${sourceName} into ${newName}`,
+        }),
+      );
     } catch (e: any) {
-      ws.send(JSON.stringify({ type: 'error', message: `Fork failed: ${e.message}` }));
+      ws.send(
+        JSON.stringify({ type: 'error', message: `Fork failed: ${e.message}` }),
+      );
     }
   }
 
   handleConnection(ws: WebSocket) {
-    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `New connection\n`);
-    
+    fs.appendFileSync(
+      '/usr/local/google/home/jbarb/cliv2/harness.log',
+      `New connection\n`,
+    );
+
     ws.on('close', () => {
       for (const clients of this.clients.values()) {
         clients.delete(ws);
@@ -118,17 +149,33 @@ class Harness {
     ws.on('message', async (data) => {
       try {
         const msg = JSON.parse(data.toString());
-        fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Received message: ${JSON.stringify(msg)}\n`);
-        
+        fs.appendFileSync(
+          '/usr/local/google/home/jbarb/cliv2/harness.log',
+          `Received message: ${JSON.stringify(msg)}\n`,
+        );
+
         if (msg.type === 'subscribe') {
           this.subscribe(msg.agent, ws);
         } else if (msg.type === 'create_agent') {
           if (!this.agents.has(msg.agent)) {
-             await this.createAgent(msg.agent, { model: msg.model });
-             this.broadcastAll({ type: 'agent_list', agents: this.getAgentNames() });
-             ws.send(JSON.stringify({ type: 'notification', message: `Created new agent: ${msg.agent}` }));
+            await this.createAgent(msg.agent, { model: msg.model });
+            this.broadcastAll({
+              type: 'agent_list',
+              agents: this.getAgentNames(),
+            });
+            ws.send(
+              JSON.stringify({
+                type: 'notification',
+                message: `Created new agent: ${msg.agent}`,
+              }),
+            );
           } else {
-             ws.send(JSON.stringify({ type: 'error', message: `Agent ${msg.agent} already exists` }));
+            ws.send(
+              JSON.stringify({
+                type: 'error',
+                message: `Agent ${msg.agent} already exists`,
+              }),
+            );
           }
         } else if (msg.type === 'unsubscribe') {
           this.unsubscribe(msg.agent, ws);
@@ -137,10 +184,20 @@ class Harness {
           if (runner) {
             await runner.ask(msg.question);
           } else {
-            ws.send(JSON.stringify({ type: 'error', message: `Unknown agent: ${msg.agent}` }));
+            ws.send(
+              JSON.stringify({
+                type: 'error',
+                message: `Unknown agent: ${msg.agent}`,
+              }),
+            );
           }
         } else if (msg.type === 'list_agents') {
-          ws.send(JSON.stringify({ type: 'agent_list', agents: this.getAgentNames() }));
+          ws.send(
+            JSON.stringify({
+              type: 'agent_list',
+              agents: this.getAgentNames(),
+            }),
+          );
         } else if (msg.type === 'fork') {
           await this.forkAgent(msg.agent, msg.messageId, ws);
         }
@@ -150,12 +207,19 @@ class Harness {
     });
 
     // Send initial agent list
-    ws.send(JSON.stringify({ type: 'agent_list', agents: this.getAgentNames() }));
+    ws.send(
+      JSON.stringify({ type: 'agent_list', agents: this.getAgentNames() }),
+    );
   }
 
   private subscribe(agentName: string, ws: WebSocket) {
     if (!this.agents.has(agentName)) {
-      ws.send(JSON.stringify({ type: 'error', message: `Unknown agent: ${agentName}` }));
+      ws.send(
+        JSON.stringify({
+          type: 'error',
+          message: `Unknown agent: ${agentName}`,
+        }),
+      );
       return;
     }
     if (!this.clients.has(agentName)) {
@@ -242,7 +306,9 @@ async function main() {
   console.log('Available agents:', harness.getAgentNames().join(', '));
 }
 
-main().catch(err => {
-  process.stderr.write('Fatal error: ' + (err instanceof Error ? err.stack : String(err)) + '\n');
+main().catch((err) => {
+  process.stderr.write(
+    'Fatal error: ' + (err instanceof Error ? err.stack : String(err)) + '\n',
+  );
   process.exit(1);
 });

@@ -26,7 +26,9 @@ vi.mock('../utils/gitUtils', () => ({
 }));
 
 describe('PromptProvider', () => {
-  beforeEach(() => { delete process.env.GEMINI_SYSTEM_MD; });
+  beforeEach(() => {
+    delete process.env['GEMINI_SYSTEM_MD'];
+  });
   let mockConfig: Config;
 
   beforeEach(() => {

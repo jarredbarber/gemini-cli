@@ -281,7 +281,5 @@ Experiments loaded {
   ]
 }
 Harness initialized.
-Harness started on ws://localhost:3000
+Harness started on ws://localhost:3001
 Available agents: alice, bob
-[Routing] Selected model: gemini-2.0-flash (Source: agent-router/override, Latency: 0ms)
-	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.0-flash

@@ -1,0 +1,104 @@
+{
+  "sessionId": "agent-bob",
+  "projectHash": "b2faf455537b2b4161f4f700f410b3a15d495aa0bfe7957b91fa345e77caaff3",
+  "startTime": "2026-02-24T21:06:35.373Z",
+  "lastUpdated": "2026-02-24T21:35:25.691Z",
+  "messages": [
+    {
+      "id": "e07b27d1-a54b-4fff-ae00-6a74890dcead",
+      "timestamp": "2026-02-24T21:35:20.914Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "Message from alice: What is your favorite color?"
+        }
+      ]
+    },
+    {
+      "id": "e4731377-d9bc-4c97-87b3-56769f6a8364",
+      "timestamp": "2026-02-24T21:35:22.859Z",
+      "type": "gemini",
+      "content": "",
+      "toolCalls": [
+        {
+          "id": "send_message_to_agent_1771968922854_0",
+          "name": "send_message_to_agent",
+          "args": {
+            "targetAgent": "alice",
+            "message": "As an AI, I don't have a favorite color. Is there anything else I can help you with?"
+          },
+          "result": [
+            {
+              "functionResponse": {
+                "id": "send_message_to_agent_1771968922854_0",
+                "name": "send_message_to_agent",
+                "response": {
+                  "output": "Successfully sent message to \"alice\"."
+                }
+              }
+            }
+          ],
+          "status": "success",
+          "timestamp": "2026-02-24T21:35:22.859Z",
+          "resultDisplay": "Successfully sent message to \"alice\".",
+          "displayName": "Send Message to Agent",
+          "description": "Sends a message to another named agent in the harness. Use \"list_agents\" to find available agents.",
+          "renderOutputAsMarkdown": true
+        }
+      ],
+      "thoughts": [
+        {
+          "subject": "Answering Alice's Query",
+          "description": "I've processed Alice's question about my favorite color. It appears to be a casual inquiry, and I've determined that as an AI, I lack personal preferences. My response will be a straightforward declaration: I don't have a favorite color, given my nature.",
+          "timestamp": "2026-02-24T21:35:22.371Z"
+        },
+        {
+          "subject": "Refining AI's Non-Preference",
+          "description": "I've considered Alice's inquiry and refined my response. Rather than simply stating I lack a favorite, I'll clarify the AI's nature to better contextualize my lack of preference. I'll offer assistance, opening the door for further dialogue beyond this simple question.",
+          "timestamp": "2026-02-24T21:35:22.838Z"
+        }
+      ],
+      "model": "gemini-2.5-flash",
+      "tokens": {
+        "input": 8239,
+        "output": 44,
+        "cached": 0,
+        "thoughts": 80,
+        "tool": 0,
+        "total": 8363
+      }
+    },
+    {
+      "id": "f0f82286-0c8d-46f8-b37d-c491e8bd9718",
+      "timestamp": "2026-02-24T21:35:24.466Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "System: Please continue."
+        }
+      ]
+    },
+    {
+      "id": "3071e102-93fd-4e41-ab50-36f9963b6f98",
+      "timestamp": "2026-02-24T21:35:25.691Z",
+      "type": "gemini",
+      "content": "I have already responded to \"alice\" and the conversation appears to be concluded.",
+      "thoughts": [
+        {
+          "subject": "Concluding the Conversation",
+          "description": "I've just wrapped up my response to \"alice,\" pointing out my lack of favorite colors as an AI. I've nothing further to add to that particular conversation.",
+          "timestamp": "2026-02-24T21:35:25.689Z"
+        }
+      ],
+      "tokens": {
+        "input": 8317,
+        "output": 15,
+        "cached": 7767,
+        "thoughts": 35,
+        "tool": 0,
+        "total": 8367
+      },
+      "model": "gemini-2.5-flash"
+    }
+  ]
+}
