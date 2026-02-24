@@ -10,6 +10,8 @@ import { AgentRunner } from './agentRunner.js';
 import { MessagingTool, ListAgentsTool } from './messagingTool.js';
 import path from 'node:path';
 
+import * as fs from 'node:fs';
+
 class Harness {
   private agents: Map<string, AgentRunner> = new Map();
   private clients: Map<string, Set<WebSocket>> = new Map();
@@ -17,6 +19,7 @@ class Harness {
   constructor(private config: HarnessConfig) {}
 
   async initialize() {
+    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', 'Initializing harness...\n');
     for (const [name, agentConfig] of Object.entries(this.config.agents)) {
       const runner = new AgentRunner(name, agentConfig);
       await runner.initialize();
@@ -66,6 +69,7 @@ class Harness {
   }
 
   addClient(agentName: string, ws: WebSocket) {
+    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Adding client for ${agentName}\n`);
     if (!this.clients.has(agentName)) {
       this.clients.set(agentName, new Set());
     }
@@ -76,6 +80,7 @@ class Harness {
     });
 
     ws.on('message', async (data) => {
+      fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Received message: ${data}\n`);
       try {
         const msg = JSON.parse(data.toString());
         if (msg.type === 'ask') {
@@ -83,6 +88,8 @@ class Harness {
           if (runner) {
             await runner.ask(msg.question);
           }
+        } else if (msg.type === 'list_agents') {
+          ws.send(JSON.stringify({ type: 'agent_list', agents: this.getAgentNames() }));
         }
       } catch (e) {
         console.error('Error handling client message:', e);
@@ -108,12 +115,16 @@ class Harness {
 }
 
 async function main() {
+  console.log('Starting harness...');
   const configPath = process.argv[2] || 'harness.yaml';
 
+  console.log(`Loading config from ${configPath}...`);
   const config = loadConfig(path.resolve(configPath));
   const harness = new Harness(config);
 
+  console.log('Initializing harness...');
   await harness.initialize();
+  console.log('Harness initialized.');
 
   const wss = new WebSocketServer({ port: config.port });
 
@@ -134,4 +145,7 @@ async function main() {
   console.log('Available agents:', harness.getAgentNames().join(', '));
 }
 
-main().catch(console.error);
+main().catch(err => {
+  process.stderr.write('Fatal error: ' + (err instanceof Error ? err.stack : String(err)) + '\n');
+  process.exit(1);
+});

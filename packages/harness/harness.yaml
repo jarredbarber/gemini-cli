@@ -1,0 +1,6 @@
+port: 3000
+agents:
+  alice:
+    model: gemini-1.5-flash
+  bob:
+    model: gemini-1.5-flash

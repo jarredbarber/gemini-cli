@@ -4,10 +4,10 @@
   "description": "Multi-Agent Harness for Gemini CLI",
   "license": "Apache-2.0",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist/src/index.js",
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/src/index.js"
   },
   "dependencies": {
     "@google/gemini-cli-core": "file:../core",

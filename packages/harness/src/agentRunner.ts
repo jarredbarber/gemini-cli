@@ -15,6 +15,7 @@ import {
 } from '@google/gemini-cli-core';
 import { type AgentConfig } from './config.js';
 import { EventEmitter } from 'node:events';
+import * as fs from 'node:fs';
 
 export class AgentRunner extends EventEmitter {
   private scheduler!: Scheduler;
@@ -31,13 +32,16 @@ export class AgentRunner extends EventEmitter {
   async initialize() {
     const cwd = process.cwd();
 
+    const model = this.agentConfig.model ||
+        process.env['GEMINI_MODEL'] ||
+        'gemini-2.0-flash-exp';
+    
+    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} initialized with model: ${model}\n`);
+
     // Create a specialized config for this agent
     this.config = new Config({
       sessionId: `agent-${this.name}-${defaultSessionId}`,
-      model:
-        this.agentConfig.model ||
-        process.env['GEMINI_MODEL'] ||
-        'gemini-2.0-flash-exp',
+      model,
       targetDir: cwd,
       cwd: cwd,
       debugMode: false,
@@ -53,58 +57,65 @@ export class AgentRunner extends EventEmitter {
       schedulerId: ROOT_SCHEDULER_ID,
     });
 
-    // Default to login_with_google as it's the most common in this environment
-    await this.config.refreshAuth('login_with_google' as any);
+    // Use gemini-api-key (USE_GEMINI)
+    await this.config.refreshAuth('gemini-api-key' as any);
   }
 
   async ask(text: string) {
-    const promptId = Math.random().toString(16).slice(2);
-    let currentMessages: Content[] = [{ role: 'user', parts: [{ text }] }];
-    let turnCount = 0;
-    const client = this.config.getGeminiClient();
+    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} ask: ${text}\n`);
+    try {
+      const promptId = Math.random().toString(16).slice(2);
+      let currentMessages: Content[] = [{ role: 'user', parts: [{ text }] }];
+      let turnCount = 0;
+      const client = this.config.getGeminiClient();
 
-    while (true) {
-      turnCount++;
-      const toolCallRequests: any[] = [];
-      const responseStream = client.sendMessageStream(
-        currentMessages[0]?.parts || [],
-        new AbortController().signal,
-        promptId,
-      );
-
-      for await (const event of responseStream) {
-        this.emit('event', event);
-
-        if (event.type === GeminiEventType.ToolCallRequest) {
-          toolCallRequests.push(event.value);
-        } else if (event.type === GeminiEventType.Error) {
-          throw event.value.error;
-        }
-      }
-
-      if (toolCallRequests.length > 0) {
-        const completedToolCalls = await this.scheduler.schedule(
-          toolCallRequests,
+      while (true) {
+        turnCount++;
+        const toolCallRequests: any[] = [];
+        const responseStream = client.sendMessageStream(
+          currentMessages[0]?.parts || [],
           new AbortController().signal,
+          promptId,
         );
 
-        const toolResponseParts: Part[] = [];
-        for (const completedToolCall of completedToolCalls) {
-          if (completedToolCall.response.responseParts) {
-            toolResponseParts.push(...completedToolCall.response.responseParts);
+        for await (const event of responseStream) {
+          fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} event: ${event.type}\n`);
+          this.emit('event', event);
+
+          if (event.type === GeminiEventType.ToolCallRequest) {
+            toolCallRequests.push(event.value);
+          } else if (event.type === GeminiEventType.Error) {
+            throw event.value.error;
           }
         }
 
-        // Record tool calls
-        const currentModel = this.config.getModel();
-        client
-          .getChat()
-          .recordCompletedToolCalls(currentModel, completedToolCalls);
+        if (toolCallRequests.length > 0) {
+          const completedToolCalls = await this.scheduler.schedule(
+            toolCallRequests,
+            new AbortController().signal,
+          );
 
-        currentMessages = [{ role: 'user', parts: toolResponseParts }];
-      } else {
-        break;
+          const toolResponseParts: Part[] = [];
+          for (const completedToolCall of completedToolCalls) {
+            if (completedToolCall.response.responseParts) {
+              toolResponseParts.push(...completedToolCall.response.responseParts);
+            }
+          }
+
+          // Record tool calls
+          const currentModel = this.config.getModel();
+          client
+            .getChat()
+            .recordCompletedToolCalls(currentModel, completedToolCalls);
+
+          currentMessages = [{ role: 'user', parts: toolResponseParts }];
+        } else {
+          break;
+        }
       }
+    } catch (e: any) {
+      fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} error: ${e?.message || e}\n${e?.stack || ''}\n`);
+      this.emit('event', { type: GeminiEventType.Error, value: { error: e?.message || String(e) } });
     }
   }
 }
