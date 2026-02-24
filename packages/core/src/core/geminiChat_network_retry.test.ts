@@ -75,6 +75,7 @@ describe('GeminiChat Network Retries', () => {
     mockRetryWithBackoff.mockImplementation(async (apiCall) => apiCall());
 
     mockConfig = {
+      getSessionFile: vi.fn(),
       getSessionId: () => 'test-session-id',
       getTelemetryLogPromptsEnabled: () => true,
       getUsageStatisticsEnabled: () => true,

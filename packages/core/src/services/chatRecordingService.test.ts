@@ -43,6 +43,7 @@ describe('ChatRecordingService', () => {
     );
 
     mockConfig = {
+      getSessionFile: vi.fn(),
       getSessionId: vi.fn().mockReturnValue('test-session-id'),
       getProjectRoot: vi.fn().mockReturnValue('/test/project/root'),
       storage: {

@@ -63,6 +63,7 @@ describe('checkNextSpeaker', () => {
     };
     mockConfig = {
       getProjectRoot: vi.fn().mockReturnValue('/test/project/root'),
+      getSessionFile: vi.fn(),
       getSessionId: vi.fn().mockReturnValue('test-session-id'),
       getModel: () => 'test-model',
       storage: {
