@@ -10,12 +10,12 @@ import {
   type Content,
   type Part,
   GeminiEventType,
-  sessionId as defaultSessionId,
   ROOT_SCHEDULER_ID,
 } from '@google/gemini-cli-core';
 import { type AgentConfig } from './config.js';
 import { EventEmitter } from 'node:events';
 import * as fs from 'node:fs';
+import * as path from 'node:path';
 
 export class AgentRunner extends EventEmitter {
   private scheduler!: Scheduler;
@@ -29,18 +29,25 @@ export class AgentRunner extends EventEmitter {
     this.agentConfig = agentConfig;
   }
 
-  async initialize() {
+  async initialize(existingSessionFile?: string) {
     const cwd = process.cwd();
+    const sessionsDir = path.join(cwd, 'sessions');
+    if (!fs.existsSync(sessionsDir)) {
+      fs.mkdirSync(sessionsDir, { recursive: true });
+    }
 
     const model = this.agentConfig.model ||
         process.env['GEMINI_MODEL'] ||
         'gemini-2.0-flash-exp';
     
-    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} initialized with model: ${model}\n`);
+    const sessionFile = existingSessionFile || path.join(sessionsDir, `session-${this.name}.json`);
+    
+    fs.appendFileSync('/usr/local/google/home/jbarb/cliv2/harness.log', `Agent ${this.name} initializing with session file: ${sessionFile}\n`);
 
     // Create a specialized config for this agent
     this.config = new Config({
-      sessionId: `agent-${this.name}-${defaultSessionId}`,
+      sessionId: existingSessionFile ? path.basename(existingSessionFile, '.json').replace('session-', '') : `agent-${this.name}`,
+      sessionFile: sessionFile,
       model,
       targetDir: cwd,
       cwd: cwd,
@@ -97,6 +104,12 @@ export class AgentRunner extends EventEmitter {
 
           const toolResponseParts: Part[] = [];
           for (const completedToolCall of completedToolCalls) {
+            // Emit response event for each tool call
+            this.emit('event', {
+              type: GeminiEventType.ToolCallResponse,
+              value: completedToolCall.response,
+            });
+
             if (completedToolCall.response.responseParts) {
               toolResponseParts.push(...completedToolCall.response.responseParts);
             }

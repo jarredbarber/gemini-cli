@@ -22,6 +22,10 @@ export class Header extends Container {
     this.addChild(box);
   }
 
+  setTitle(text: string): void {
+    this.title.setText(` ${text} `);
+  }
+
   setStatus(text: string, color: (t: string) => string = chalk.green): void {
     this.status.setText(color(` ${text} `));
   }

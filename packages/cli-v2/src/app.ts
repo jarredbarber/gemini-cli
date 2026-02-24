@@ -15,28 +15,42 @@ import { AssistantMessage } from "./components/AssistantMessage.js";
 import { ThoughtMessage } from "./components/ThoughtMessage.js";
 import { ToolCallMessage } from "./components/ToolCallMessage.js";
 
+export class AgentSession {
+  public messagesContainer: Container;
+  public currentAssistantMessage: AssistantMessage | null = null;
+  public currentThoughtMessage: ThoughtMessage | null = null;
+  public toolCalls: Map<string, ToolCallMessage> = new Map();
+  public unreadCount: number = 0;
+
+  // For multiplexed view support
+  public multiAssistantMessage: AssistantMessage | null = null;
+  public multiThoughtMessage: ThoughtMessage | null = null;
+
+  constructor(public name: string) {
+    this.messagesContainer = new Container();
+  }
+}
+
 export class App {
   private tui: TUI;
   private ws!: WebSocket;
-  private messagesContainer: Container;
   private header: Header;
   private editor: Editor;
-  private agentName: string;
   
-  private currentAssistantMessage: AssistantMessage | null = null;
-  private currentThoughtMessage: ThoughtMessage | null = null;
+  private sessions: Map<string, AgentSession> = new Map();
+  private activeSession: AgentSession | null = null;
+  private multiplexedSession: AgentSession;
 
-  constructor(agentName: string, private harnessUrl: string) {
-    this.agentName = agentName;
+  constructor(initialAgent: string, private harnessUrl: string) {
     const terminal = new ProcessTerminal();
     this.tui = new TUI(terminal);
     
-    this.header = new Header(agentName);
+    this.header = new Header(initialAgent);
     this.tui.addChild(this.header);
     
-    this.messagesContainer = new Container();
-    this.tui.addChild(this.messagesContainer);
-    
+    this.multiplexedSession = new AgentSession("[ALL]");
+    this.sessions.set("[ALL]", this.multiplexedSession);
+
     this.editor = new Editor(this.tui, {
        borderColor: (t: string) => chalk.blue(t),
        selectList: {
@@ -49,12 +63,38 @@ export class App {
     });
     
     this.editor.onSubmit = (value) => {
-      if (value.trim()) {
+      if (value.trim() && this.activeSession) {
         if (value.startsWith('/')) {
           this.handleCommand(value.slice(1));
         } else {
-          this.addUserMessage(value);
-          this.ws.send(JSON.stringify({ type: 'ask', question: value }));
+          let targetAgent = this.activeSession.name;
+          let question = value;
+
+          if (value.startsWith('@')) {
+            const match = value.match(/^@([a-zA-Z0-9-]+)\s+(.*)$/);
+            if (match) {
+              targetAgent = match[1];
+              question = match[2];
+            }
+          }
+
+          const targetSession = this.sessions.get(targetAgent);
+          if (targetSession && targetAgent !== "[ALL]") {
+            this.addUserMessage(targetSession, question);
+            this.ws.send(JSON.stringify({ 
+              type: 'ask', 
+              agent: targetAgent, 
+              question: question 
+            }));
+            
+            if (this.activeSession === this.multiplexedSession) {
+               this.addUserMessage(this.multiplexedSession, `${chalk.bold.magenta(`@${targetAgent}`)}: ${question}`);
+            }
+          } else if (targetAgent === "[ALL]") {
+            this.addError("Cannot send message to [ALL]. Use @agent to route.");
+          } else {
+            this.addError(`Unknown agent: ${targetAgent}`);
+          }
         }
         this.editor.setText("");
         this.tui.requestRender();
@@ -64,17 +104,18 @@ export class App {
     this.tui.addChild(this.editor);
     this.tui.setFocus(this.editor);
 
-    this.connect(agentName);
+    this.connect();
   }
 
-  private connect(agentName: string) {
-    this.ws = new WebSocket(`${this.harnessUrl}?agent=${agentName}`);
+  private connect() {
+    this.ws = new WebSocket(this.harnessUrl);
     this.setupWebSocket();
   }
 
   private setupWebSocket() {
     this.ws.on('open', () => {
-      this.header.setStatus(`Connected (${this.agentName})`, chalk.green);
+      this.header.setStatus("Connected", chalk.green);
+      this.ws.send(JSON.stringify({ type: 'list_agents' }));
       this.tui.requestRender();
     });
 
@@ -82,18 +123,35 @@ export class App {
       try {
         const msg = JSON.parse(data.toString());
         if (msg.type === 'agent_event') {
-          this.handleAgentEvent(msg.event);
+          const session = this.sessions.get(msg.agent);
+          if (session) {
+            this.handleAgentEvent(session, msg.event);
+          }
         } else if (msg.type === 'notification') {
-          this.addNotification(msg.message);
+          const session = this.sessions.get(msg.agent);
+          if (session) {
+            this.addNotification(session, msg.message);
+          } else {
+             this.addNotification(null, msg.message);
+          }
         } else if (msg.type === 'error') {
           this.addError(msg.message);
-        } else if (msg.type === 'connected') {
-          this.header.setStatus(`Connected as ${msg.agent}`, chalk.green);
-          this.addNotification(`Joined session for ${msg.agent}`);
-          this.tui.requestRender();
         } else if (msg.type === 'agent_list') {
-          this.addNotification(`Available agents: ${msg.agents.join(', ')}`);
+          for (const agentName of msg.agents) {
+            if (!this.sessions.has(agentName)) {
+              const session = new AgentSession(agentName);
+              this.sessions.set(agentName, session);
+              this.ws.send(JSON.stringify({ type: 'subscribe', agent: agentName }));
+              
+              if (!this.activeSession) {
+                this.switchSession(agentName);
+              }
+            }
+          }
+          this.updateHeader();
           this.tui.requestRender();
+        } else if (msg.type === 'subscribed') {
+          this.addNotification(this.sessions.get(msg.agent)!, `Subscribed to ${msg.agent}`);
         }
       } catch (e) {
         // ignore
@@ -116,92 +174,190 @@ export class App {
       case 'list':
         this.ws.send(JSON.stringify({ type: 'list_agents' }));
         break;
+      case 'switch':
       case 'connect':
         if (args[0]) {
-           this.reconnect(args[0]);
+           this.switchSession(args[0]);
         } else {
-           this.addError("Usage: /connect <agent_name>");
+           this.addError("Usage: /switch <agent_name>");
+        }
+        break;
+      case 'fork':
+        if (this.activeSession) {
+          this.ws.send(JSON.stringify({ 
+            type: 'fork', 
+            agent: this.activeSession.name, 
+            messageId: args[0]
+          }));
         }
         break;
       case 'clear':
-        this.messagesContainer.clear();
-        this.addNotification("Chat cleared");
+        if (this.activeSession) {
+          this.activeSession.messagesContainer.clear();
+          this.addNotification(this.activeSession, "Chat cleared");
+        }
         break;
       case 'help':
-        this.addNotification("Commands: /list, /connect <agent>, /clear, /help");
+        this.addNotification(null, "Commands: /list, /switch <agent> (use [ALL] for multiplexed view), /fork [id], /clear, /help");
         break;
       default:
         this.addError(`Unknown command: /${cmd}`);
     }
   }
 
-  private reconnect(newAgent: string) {
-    this.ws.close();
-    this.messagesContainer.clear();
-    this.agentName = newAgent;
+  private switchSession(agentName: string) {
+    const session = this.sessions.get(agentName);
+    if (!session) {
+      this.addError(`Unknown agent: ${agentName}`);
+      return;
+    }
+
+    if (this.activeSession) {
+      this.tui.removeChild(this.activeSession.messagesContainer);
+    }
+
+    this.activeSession = session;
+    session.unreadCount = 0;
     
     this.tui.removeChild(this.header);
-    this.header = new Header(newAgent);
+    this.tui.removeChild(this.editor);
     
-    // Simple way to keep order: clear and re-add
-    this.tui.clear();
     this.tui.addChild(this.header);
-    this.tui.addChild(this.messagesContainer);
+    this.tui.addChild(session.messagesContainer);
     this.tui.addChild(this.editor);
     
-    this.connect(newAgent);
-    this.addNotification(`Connecting to ${newAgent}...`);
+    this.updateHeader();
+    this.tui.requestRender();
   }
 
-  private handleAgentEvent(event: any) {
+  private updateHeader() {
+    if (this.activeSession) {
+      const agents = Array.from(this.sessions.keys()).map(name => {
+        const s = this.sessions.get(name)!;
+        let displayName = name;
+        if (s.unreadCount > 0) displayName += ` (${s.unreadCount})`;
+        return name === this.activeSession?.name ? chalk.bold.underline.magenta(displayName) : displayName;
+      }).join(' | ');
+      
+      this.header.setTitle(`Agents: ${agents}`);
+    }
+  }
+
+  private handleAgentEvent(session: AgentSession, event: any) {
+    const isActive = session === this.activeSession;
+    const isMultiplexed = this.activeSession === this.multiplexedSession;
+
+    if (!isActive && session !== this.multiplexedSession) {
+      session.unreadCount++;
+      if (!isMultiplexed) {
+        this.multiplexedSession.unreadCount++;
+      }
+      this.updateHeader();
+    }
+
+    const render = () => {
+       if (isActive || isMultiplexed) this.tui.requestRender();
+    }
+
     switch (event.type) {
       case GeminiEventType.Content:
-        if (!this.currentAssistantMessage) {
-          this.currentAssistantMessage = new AssistantMessage();
-          this.messagesContainer.addChild(this.currentAssistantMessage);
+        if (!session.currentAssistantMessage) {
+          session.currentAssistantMessage = new AssistantMessage();
+          session.messagesContainer.addChild(session.currentAssistantMessage);
+
+          session.multiAssistantMessage = new AssistantMessage();
+          this.multiplexedSession.messagesContainer.addChild(new Text(chalk.bold.magenta(`[${session.name}]`), 1, 0));
+          this.multiplexedSession.messagesContainer.addChild(session.multiAssistantMessage);
         }
-        this.currentAssistantMessage.appendText(event.value);
-        this.tui.requestRender();
+        session.currentAssistantMessage.appendText(event.value);
+        session.multiAssistantMessage?.appendText(event.value);
+        render();
         break;
 
       case GeminiEventType.Thought:
         if (event.value.thought) {
-          if (!this.currentThoughtMessage) {
-            this.currentThoughtMessage = new ThoughtMessage(event.value.summary);
-            this.messagesContainer.addChild(this.currentThoughtMessage);
+          if (!session.currentThoughtMessage) {
+            session.currentThoughtMessage = new ThoughtMessage(event.value.summary);
+            session.messagesContainer.addChild(session.currentThoughtMessage);
+
+            session.multiThoughtMessage = new ThoughtMessage(`[${session.name}] ${event.value.summary}`);
+            this.multiplexedSession.messagesContainer.addChild(session.multiThoughtMessage);
           } else {
-            this.currentThoughtMessage.setSummary(event.value.summary);
+            session.currentThoughtMessage.setSummary(event.value.summary);
+            session.multiThoughtMessage?.setSummary(`[${session.name}] ${event.value.summary}`);
           }
-          this.tui.requestRender();
+          render();
         }
         break;
 
-      case GeminiEventType.ToolCallRequest:
-        this.messagesContainer.addChild(new ToolCallMessage(event.value.name, JSON.stringify(event.value.args)));
-        this.currentAssistantMessage = null;
-        this.tui.requestRender();
+      case GeminiEventType.ToolCallRequest: {
+        const toolMsg = new ToolCallMessage(event.value.name, JSON.stringify(event.value.args));
+        session.toolCalls.set(event.value.callId, toolMsg);
+        session.messagesContainer.addChild(toolMsg);
+        
+        const multiToolMsg = new ToolCallMessage(`[${session.name}] ${event.value.name}`, JSON.stringify(event.value.args));
+        this.multiplexedSession.messagesContainer.addChild(multiToolMsg);
+        // Note: we don't track multiToolMsg by ID because we don't bother updating it in multiplexed for now
+        // or we could if we wanted to be fancy.
+
+        session.currentAssistantMessage = null;
+        session.multiAssistantMessage = null;
+        render();
         break;
+      }
+
+      case GeminiEventType.ToolCallResponse: {
+        const toolMsg = session.toolCalls.get(event.value.callId);
+        if (toolMsg) {
+          toolMsg.setResult(event.value.resultDisplay || event.value.data || "Success");
+        }
+        render();
+        break;
+      }
 
       case GeminiEventType.Finished:
-        this.currentAssistantMessage = null;
-        this.currentThoughtMessage = null;
-        this.tui.requestRender();
+        session.currentAssistantMessage = null;
+        session.currentThoughtMessage = null;
+        session.multiAssistantMessage = null;
+        session.multiThoughtMessage = null;
+        render();
         break;
     }
   }
 
-  private addUserMessage(text: string) {
-    this.messagesContainer.addChild(new UserMessage(text));
+  private addUserMessage(session: AgentSession, text: string) {
+    session.messagesContainer.addChild(new UserMessage(text));
+    if (session !== this.multiplexedSession) {
+       this.multiplexedSession.messagesContainer.addChild(new UserMessage(`[${session.name}] ${text}`));
+    }
   }
 
-  private addNotification(message: string) {
-    this.messagesContainer.addChild(new Text(chalk.blue(`ℹ️ ${message}`), 1, 0));
+  private addNotification(session: AgentSession | null, message: string) {
+    const container = session?.messagesContainer || this.activeSession?.messagesContainer;
+    if (container) {
+      container.addChild(new Text(chalk.blue(`ℹ️ ${message}`), 1, 0));
+    }
+    if (session && session !== this.multiplexedSession) {
+       this.multiplexedSession.messagesContainer.addChild(new Text(chalk.blue(`ℹ️ [${session.name}] ${message}`), 1, 0));
+       
+       const isActive = session === this.activeSession;
+       const isMultiplexed = this.activeSession === this.multiplexedSession;
+       if (!isActive && session !== this.multiplexedSession) {
+         session.unreadCount++;
+         if (!isMultiplexed) {
+           this.multiplexedSession.unreadCount++;
+         }
+         this.updateHeader();
+       }
+    }
     this.tui.requestRender();
   }
 
   private addError(message: string) {
-    this.messagesContainer.addChild(new Text(chalk.red(`❌ Error: ${message}`), 1, 0));
-    this.tui.requestRender();
+    if (this.activeSession) {
+      this.activeSession.messagesContainer.addChild(new Text(chalk.red(`❌ Error: ${message}`), 1, 0));
+      this.tui.requestRender();
+    }
   }
 
   public start() {
