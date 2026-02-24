@@ -14,7 +14,7 @@ async function main() {
       alias: "a",
       type: "string",
       description: "Agent name to connect to",
-      demandOption: true,
+      default: "[ALL]"
     })
     .option("harness", {
       alias: "h",
@@ -22,10 +22,15 @@ async function main() {
       description: "Harness WebSocket URL",
       default: "ws://localhost:3000",
     })
+    .option("model", {
+      alias: "m",
+      type: "string",
+      description: "Specify model with --model flag (creates agent if it doesn't exist)",
+    })
     .help()
     .parse();
 
-  const app = new App(argv.agent, argv.harness);
+  const app = new App(argv.agent, argv.harness, argv.model);
   app.start();
 }
 

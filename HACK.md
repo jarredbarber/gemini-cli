@@ -46,7 +46,7 @@ agents:
 Run the harness (which spawns Alice and Bob in the background):
 ```bash
 cd gemini-cli/packages/harness
-node dist/index.js harness.yaml
+node dist/src/index.js harness.yaml
 ```
 
 ### 3. Connect via TUI

@@ -41,7 +41,7 @@ export class App {
   private activeSession: AgentSession | null = null;
   private multiplexedSession: AgentSession;
 
-  constructor(initialAgent: string, private harnessUrl: string) {
+  constructor(private initialAgent: string, private harnessUrl: string, private model?: string) {
     const terminal = new ProcessTerminal();
     this.tui = new TUI(terminal);
     
@@ -115,6 +115,9 @@ export class App {
   private setupWebSocket() {
     this.ws.on('open', () => {
       this.header.setStatus("Connected", chalk.green);
+      if (this.model && this.initialAgent && this.initialAgent !== '[ALL]') {
+        this.ws.send(JSON.stringify({ type: 'create_agent', agent: this.initialAgent, model: this.model }));
+      }
       this.ws.send(JSON.stringify({ type: 'list_agents' }));
       this.tui.requestRender();
     });
@@ -171,6 +174,13 @@ export class App {
   private handleCommand(command: string) {
     const [cmd, ...args] = command.split(' ');
     switch (cmd) {
+      case 'create':
+        if (args[0]) {
+           this.ws.send(JSON.stringify({ type: 'create_agent', agent: args[0], model: args[1] }));
+        } else {
+           this.addError("Usage: /create <agent_name> [model]");
+        }
+        break;
       case 'list':
         this.ws.send(JSON.stringify({ type: 'list_agents' }));
         break;
@@ -198,7 +208,7 @@ export class App {
         }
         break;
       case 'help':
-        this.addNotification(null, "Commands: /list, /switch <agent> (use [ALL] for multiplexed view), /fork [id], /clear, /help");
+        this.addNotification(null, "Commands: /list, /switch <agent> (use [ALL] for multiplexed view), /create <agent> [model], /fork [id], /clear, /help");
         break;
       default:
         this.addError(`Unknown command: /${cmd}`);

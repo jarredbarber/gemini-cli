@@ -122,6 +122,14 @@ class Harness {
         
         if (msg.type === 'subscribe') {
           this.subscribe(msg.agent, ws);
+        } else if (msg.type === 'create_agent') {
+          if (!this.agents.has(msg.agent)) {
+             await this.createAgent(msg.agent, { model: msg.model });
+             this.broadcastAll({ type: 'agent_list', agents: this.getAgentNames() });
+             ws.send(JSON.stringify({ type: 'notification', message: `Created new agent: ${msg.agent}` }));
+          } else {
+             ws.send(JSON.stringify({ type: 'error', message: `Agent ${msg.agent} already exists` }));
+          }
         } else if (msg.type === 'unsubscribe') {
           this.unsubscribe(msg.agent, ws);
         } else if (msg.type === 'ask') {
