@@ -82,6 +82,7 @@ export interface CliArgs {
   extensions: string[] | undefined;
   listExtensions: boolean | undefined;
   resume: string | typeof RESUME_LATEST | undefined;
+  sessionFile: string | undefined;
   listSessions: boolean | undefined;
   deleteSession: string | undefined;
   includeDirectories: string[] | undefined;
@@ -235,6 +236,12 @@ export async function parseArguments(
             }
             return value;
           },
+        })
+        .option('session-file', {
+          alias: 's',
+          type: 'string',
+          nargs: 1,
+          description: 'Save/load session from a specific file path',
         })
         .option('list-sessions', {
           type: 'boolean',

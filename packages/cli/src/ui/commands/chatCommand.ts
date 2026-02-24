@@ -28,6 +28,7 @@ import type {
 import { MessageType } from '../types.js';
 import { exportHistoryToFile } from '../utils/historyExportUtils.js';
 import { convertToRestPayload } from '@google/gemini-cli-core';
+import { convertSessionToHistoryFormats } from '../hooks/useSessionBrowser.js';
 
 const getSavedChatTags = async (
   context: CommandContext,
@@ -376,6 +377,78 @@ export const debugCommand: SlashCommand = {
   },
 };
 
+const forkCommand: SlashCommand = {
+  name: 'fork',
+  description:
+    'Fork the current session into a new one. Usage: /chat fork [messageId]',
+  kind: CommandKind.BUILT_IN,
+  autoExecute: true,
+  action: async (context, args): Promise<SlashCommandActionReturn | void> => {
+    const config = context.services.config;
+    const client = config?.getGeminiClient();
+    const recordingService = client?.getChatRecordingService();
+
+    if (!recordingService) {
+      return {
+        type: 'message',
+        messageType: 'error',
+        content: 'Chat recording service not available.',
+      };
+    }
+
+    const conversation = recordingService.getConversation();
+    if (!conversation || conversation.messages.length === 0) {
+      return {
+        type: 'message',
+        messageType: 'error',
+        content: 'No conversation to fork.',
+      };
+    }
+
+    let messageId = args.trim();
+    if (!messageId) {
+      // Use the last message ID
+      messageId = conversation.messages[conversation.messages.length - 1].id;
+    }
+
+    try {
+      const { sessionId, filePath } = await recordingService.fork(messageId);
+
+      // Update recording service to use new session
+      recordingService.switchToSession(sessionId, filePath);
+
+      // Update config
+      if (config) {
+        config.setSessionId(sessionId);
+        config.setSessionFile(filePath);
+      }
+
+      const newConversation = recordingService.getConversation();
+      if (!newConversation) {
+        throw new Error('Failed to load forked conversation');
+      }
+
+      const { uiHistory, clientHistory } = convertSessionToHistoryFormats(
+        newConversation.messages,
+      );
+
+      client?.setHistory(clientHistory);
+
+      return {
+        type: 'load_history',
+        history: uiHistory.map((item, idx) => ({ ...item, id: idx + 1 })),
+        clientHistory,
+      };
+    } catch (err) {
+      return {
+        type: 'message',
+        messageType: 'error',
+        content: `Error forking session: ${err instanceof Error ? err.message : String(err)}`,
+      };
+    }
+  },
+};
+
 export const chatCommand: SlashCommand = {
   name: 'chat',
   description: 'Manage conversation history',
@@ -387,5 +460,6 @@ export const chatCommand: SlashCommand = {
     resumeCommand,
     deleteCommand,
     shareCommand,
+    forkCommand,
   ],
 };

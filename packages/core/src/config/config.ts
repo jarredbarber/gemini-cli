@@ -380,6 +380,7 @@ export interface ConfigParameters {
   embeddingModel?: string;
   sandbox?: SandboxConfig;
   targetDir: string;
+  sessionFile?: string;
   debugMode: boolean;
   question?: string;
 
@@ -506,9 +507,10 @@ export class Config {
   private resourceRegistry!: ResourceRegistry;
   private agentRegistry!: AgentRegistry;
   private readonly acknowledgedAgentsService: AcknowledgedAgentsService;
-  private skillManager!: SkillManager;
+  private readonly skillManager!: SkillManager;
   private sessionId: string;
-  private clientVersion: string;
+  private sessionFile: string | undefined;
+  private readonly clientVersion: string;
   private fileSystemService: FileSystemService;
   private contentGeneratorConfig!: ContentGeneratorConfig;
   private contentGenerator!: ContentGenerator;
@@ -683,6 +685,7 @@ export class Config {
 
   constructor(params: ConfigParameters) {
     this.sessionId = params.sessionId;
+    this.sessionFile = params.sessionFile;
     this.clientVersion = params.clientVersion ?? 'unknown';
     this.approvedPlanPath = undefined;
     this.embeddingModel =
@@ -1147,8 +1150,16 @@ export class Config {
     return this.sessionId;
   }
 
+  getSessionFile(): string | undefined {
+    return this.sessionFile;
+  }
+
   setSessionId(sessionId: string): void {
     this.sessionId = sessionId;
+  }
+
+  setSessionFile(sessionFile: string | undefined): void {
+    this.sessionFile = sessionFile;
   }
 
   setTerminalBackground(terminalBackground: string | undefined): void {

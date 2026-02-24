@@ -144,7 +144,32 @@ export class ChatRecordingService {
    */
   initialize(resumedSessionData?: ResumedSessionData): void {
     try {
-      if (resumedSessionData) {
+      const customSessionFile = this.config.getSessionFile();
+      if (customSessionFile) {
+        this.conversationFile = path.resolve(customSessionFile);
+        if (fs.existsSync(this.conversationFile)) {
+          // Resume from existing session file
+          const conversation = this.readConversation();
+          this.sessionId = conversation.sessionId;
+          // Clear any cached data to force fresh reads
+          this.cachedLastConvData = null;
+        } else {
+          // Create new session file at custom location
+          fs.mkdirSync(path.dirname(this.conversationFile), {
+            recursive: true,
+          });
+          this.writeConversation(
+            {
+              sessionId: this.sessionId,
+              projectHash: this.projectHash,
+              startTime: new Date().toISOString(),
+              lastUpdated: new Date().toISOString(),
+              messages: [],
+            },
+            { allowEmpty: true },
+          );
+        }
+      } else if (resumedSessionData) {
         // Resume from existing session
         this.conversationFile = resumedSessionData.filePath;
         this.sessionId = resumedSessionData.conversation.sessionId;
@@ -600,6 +625,68 @@ export class ChatRecordingService {
     conversation.messages = conversation.messages.slice(0, messageIndex);
     this.writeConversation(conversation, { allowEmpty: true });
     return conversation;
+  }
+
+  /**
+   * Forks the current conversation into a new session starting from a specific message.
+   * All messages up to and including the specified message ID are copied to the new session.
+   */
+  async fork(
+    messageId: string,
+    newSessionId?: string,
+  ): Promise<{ sessionId: string; filePath: string }> {
+    if (!this.conversationFile) {
+      throw new Error('Chat recording service not initialized');
+    }
+
+    const currentConversation = this.readConversation();
+    const messageIndex = currentConversation.messages.findIndex(
+      (m) => m.id === messageId,
+    );
+
+    if (messageIndex === -1) {
+      throw new Error(
+        `Message ID ${messageId} not found in current conversation`,
+      );
+    }
+
+    const sessionId = newSessionId || randomUUID();
+    const chatsDir = path.join(
+      this.config.storage.getProjectTempDir(),
+      'chats',
+    );
+    fs.mkdirSync(chatsDir, { recursive: true });
+
+    const timestamp = new Date().toISOString().slice(0, 16).replace(/:/g, '-');
+    const filename = `${SESSION_FILE_PREFIX}${timestamp}-${sessionId.slice(
+      0,
+      8,
+    )}.json`;
+    const filePath = path.join(chatsDir, filename);
+
+    const forkedConversation: ConversationRecord = {
+      sessionId,
+      projectHash: currentConversation.projectHash,
+      directories: currentConversation.directories,
+      startTime: new Date().toISOString(),
+      lastUpdated: new Date().toISOString(),
+      messages: currentConversation.messages.slice(0, messageIndex + 1),
+    };
+
+    fs.writeFileSync(filePath, JSON.stringify(forkedConversation, null, 2));
+
+    return { sessionId, filePath };
+  }
+
+  /**
+   * Switches the current recording session to a different file.
+   */
+  switchToSession(sessionId: string, filePath: string): void {
+    this.sessionId = sessionId;
+    this.conversationFile = filePath;
+    this.cachedLastConvData = null;
+    this.queuedThoughts = [];
+    this.queuedTokens = null;
   }
 
   /**
