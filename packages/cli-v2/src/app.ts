@@ -463,7 +463,12 @@ export class App {
 
   start() {
     this.tui.addInputListener((data) => {
-      if (matchesKey(data, 'ctrl+c') || matchesKey(data, 'ctrl+d') || data === '\x03' || data === '\x04') {
+      if (
+        matchesKey(data, 'ctrl+c') ||
+        matchesKey(data, 'ctrl+d') ||
+        data === '\x03' ||
+        data === '\x04'
+      ) {
         this.tui.stop();
         process.exit(0);
       }

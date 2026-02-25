@@ -37,7 +37,8 @@ process.on('uncaughtException', (error) => {
 
 const args = process.argv.slice(2);
 if (args[0] === 'harness') {
-  import('../../packages/harness/dist/src/index.js');
+  // @ts-expect-error externalized
+  import('../packages/harness/dist/src/index.js');
 } else if (args[0] === 'legacy') {
   main().catch(async (error) => {
     await runExitCleanup();
@@ -60,6 +61,6 @@ if (args[0] === 'harness') {
   });
 } else {
   // Default to connecting to the new TUI
-  import('../../packages/cli-v2/dist/index.js');
+  // @ts-expect-error externalized
+  import('../packages/cli-v2/dist/index.js');
 }
-

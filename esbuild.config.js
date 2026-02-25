@@ -64,6 +64,8 @@ const external = [
   '@lydell/node-pty-win32-x64',
   'keytar',
   '@google/gemini-cli-devtools',
+  '../packages/harness/dist/src/index.js',
+  '../packages/cli-v2/dist/index.js',
 ];
 
 const baseConfig = {
