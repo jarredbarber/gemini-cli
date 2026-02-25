@@ -20,7 +20,7 @@ async function main() {
       alias: 'h',
       type: 'string',
       description: 'Harness WebSocket URL',
-      default: 'ws://localhost:3000',
+      default: 'ws://localhost:3001',
     })
     .option('model', {
       alias: 'm',

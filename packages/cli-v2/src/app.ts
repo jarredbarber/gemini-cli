@@ -11,6 +11,7 @@ import {
   Container,
   Editor,
   Text,
+  matchesKey,
 } from '@mariozechner/pi-tui';
 import { WebSocket } from 'ws';
 import { GeminiEventType } from '@google/gemini-cli-core';
@@ -261,8 +262,13 @@ export class App {
       case 'help':
         this.addNotification(
           null,
-          'Commands: /list, /switch <agent> (use [ALL] for multiplexed view), /create <agent> [model], /fork [id], /clear, /help',
+          'Commands: /list, /switch <agent> (use [ALL] for multiplexed view), /create <agent> [model], /fork [id], /clear, /quit, /exit, /help',
         );
+        break;
+      case 'quit':
+      case 'exit':
+        this.tui.stop();
+        process.exit(0);
         break;
       default:
         this.addError(`Unknown command: /${cmd}`);
@@ -456,6 +462,14 @@ export class App {
   }
 
   start() {
+    this.tui.addInputListener((data) => {
+      if (matchesKey(data, 'ctrl+c') || matchesKey(data, 'ctrl+d')) {
+        this.tui.stop();
+        process.exit(0);
+      }
+      return undefined;
+    });
+
     this.tui.start();
 
     process.on('SIGINT', () => {
