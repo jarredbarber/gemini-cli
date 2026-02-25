@@ -1,0 +1,40 @@
+{
+  "sessionId": "agent-alice",
+  "projectHash": "1e208fc85f2ce119bdb1b14ffe6ffb966f115bce335002ccadc98363c9442c06",
+  "startTime": "2026-02-25T18:54:33.707Z",
+  "lastUpdated": "2026-02-25T19:40:29.293Z",
+  "messages": [
+    {
+      "id": "99bd226c-9f04-4219-86b9-fddc04fdf756",
+      "timestamp": "2026-02-25T19:40:27.843Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "hello alice, what is 2+2?"
+        }
+      ]
+    },
+    {
+      "id": "0eea9527-f2ae-411f-82a7-1d8a4b106095",
+      "timestamp": "2026-02-25T19:40:29.293Z",
+      "type": "gemini",
+      "content": "2+2 is 4.",
+      "thoughts": [
+        {
+          "subject": "Directly Answering The Question",
+          "description": "I've got a handle on the task. The instructions are clear; it's a straightforward arithmetic question that needs a direct answer. I'm focusing on providing that answer concisely and accurately. No complex processing or analysis is required, just a direct response.",
+          "timestamp": "2026-02-25T19:40:29.286Z"
+        }
+      ],
+      "tokens": {
+        "input": 10585,
+        "output": 6,
+        "cached": 0,
+        "thoughts": 15,
+        "tool": 0,
+        "total": 10606
+      },
+      "model": "gemini-2.5-flash"
+    }
+  ]
+}
