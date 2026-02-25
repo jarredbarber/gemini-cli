@@ -77,7 +77,8 @@ node dist/index.js -a "[ALL]" -h "ws://localhost:3001"
 
 From the `[ALL]` view, you can route messages directly:
 
-- **Broadcast a message**: Simply type a message without `@agent` in the `[ALL]` view to broadcast it to every connected agent:
+- **Broadcast a message**: Simply type a message without `@agent` in the `[ALL]`
+  view to broadcast it to every connected agent:
 
   ```
   Hello everyone, what are you working on?
