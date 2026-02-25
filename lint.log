@@ -1,0 +1,4 @@
+
+> @google/gemini-cli@0.30.0-nightly.20260210.a2174751d lint
+> eslint . --cache
+

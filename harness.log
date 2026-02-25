@@ -1,0 +1,366 @@
+
+> @google/gemini-cli@0.30.0-nightly.20260210.a2174751d harness
+> node packages/harness/dist/src/index.js packages/harness/harness.yaml
+
+Starting harness...
+Loading config from packages/harness/harness.yaml...
+Initializing harness...
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Hook registry initialized with 0 hook entries
+Hook system initialized successfully
+Reading experiments from /tmp/gemini_cli_experiments.yxKNm48oU2
+Experiments loaded {
+  experimentIds: [
+    106018686,
+    105979538,
+    105979560,
+    106015337,
+    105979579,
+    105867470,
+    105995634,
+    105640663,
+    104638462,
+    104995884,
+    105704189,
+    104817725,
+    105695343,
+    105740564,
+    106012640,
+    104913213,
+    105880286,
+    105821929,
+    104922085,
+    103012593,
+    105898506,
+    105959757,
+    105856899,
+    102617192,
+    105098744,
+    106064029,
+    105903989,
+    105737995,
+    105746182,
+    105757908,
+    104892491,
+    105011763,
+    103022418,
+    102650837,
+    105822882,
+    105785684,
+    105897323,
+    105658069,
+    105864341,
+    104945170,
+    106054841,
+    105906497,
+    105620015,
+    105935277,
+    106043951,
+    106019373,
+    106029320,
+    104739378,
+    105887312,
+    106045720,
+    106032302,
+    106033845,
+    102520041,
+    106054543,
+    103118070,
+    105979531,
+    105979553,
+    106015328,
+    105867469,
+    105640661,
+    104638459,
+    104995883,
+    105704187,
+    104673683,
+    105695346,
+    105740563,
+    104913210,
+    105880285,
+    105821928,
+    104922082,
+    103012592,
+    105885093,
+    105959756,
+    102519585,
+    105098743,
+    106064028,
+    105903988,
+    105737994,
+    105746181,
+    104892490,
+    105011762,
+    103022417,
+    102650836,
+    105822881,
+    105895316,
+    105658068,
+    105863625,
+    104945169,
+    105906495,
+    105620012,
+    105935274,
+    106043948,
+    106019370,
+    106029319,
+    105887311,
+    106045719,
+    106032301,
+    106033844,
+    102520040,
+    106031647,
+    103118069,
+    106018685
+  ],
+  flags: [
+    {
+      flagId: '45740197',
+      floatValue: 0.7
+    },
+    {
+      flagId: '45740199',
+      stringValue: ''
+    },
+    {
+      flagId: '45740200',
+      stringValue: ''
+    },
+    {
+      flagId: '45743869',
+      boolValue: true
+    },
+    {
+      flagId: '45750526',
+      boolValue: true
+    },
+    {
+      flagId: '45750527',
+      intValue: 90
+    },
+    {
+      flagId: '45752213',
+      boolValue: false
+    },
+    {
+      flagId: '45760185',
+      boolValue: true
+    }
+  ]
+}
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Ignore file not found: /usr/local/google/home/jbarb/cliv2/gemini-cli/.geminiignore, continue without it.
+Hook registry initialized with 0 hook entries
+Hook system initialized successfully
+Experiments loaded {
+  experimentIds: [
+    106018686,
+    105979538,
+    105979560,
+    106015337,
+    105979579,
+    105867470,
+    105995634,
+    105640663,
+    104638462,
+    104995884,
+    105704189,
+    104817725,
+    105695343,
+    105740564,
+    106012640,
+    104913213,
+    105880286,
+    105821929,
+    104922085,
+    103012593,
+    105898506,
+    105959757,
+    105856899,
+    102617192,
+    105098744,
+    106064029,
+    105903989,
+    105737995,
+    105746182,
+    105757908,
+    104892491,
+    105011763,
+    103022418,
+    102650837,
+    105822882,
+    105785684,
+    105897323,
+    105658069,
+    105864341,
+    104945170,
+    106054841,
+    105906497,
+    105620015,
+    105935277,
+    106043951,
+    106019373,
+    106029320,
+    104739378,
+    105887312,
+    106045720,
+    106032302,
+    106033845,
+    102520041,
+    106054543,
+    103118070,
+    105979531,
+    105979553,
+    106015328,
+    105867469,
+    105640661,
+    104638459,
+    104995883,
+    105704187,
+    104673683,
+    105695346,
+    105740563,
+    104913210,
+    105880285,
+    105821928,
+    104922082,
+    103012592,
+    105885093,
+    105959756,
+    102519585,
+    105098743,
+    106064028,
+    105903988,
+    105737994,
+    105746181,
+    104892490,
+    105011762,
+    103022417,
+    102650836,
+    105822881,
+    105895316,
+    105658068,
+    105863625,
+    104945169,
+    105906495,
+    105620012,
+    105935274,
+    106043948,
+    106019370,
+    106029319,
+    105887311,
+    106045719,
+    106032301,
+    106033844,
+    102520040,
+    106031647,
+    103118069,
+    106018685
+  ],
+  flags: [
+    {
+      flagId: '45740197',
+      floatValue: 0.7
+    },
+    {
+      flagId: '45740199',
+      stringValue: ''
+    },
+    {
+      flagId: '45740200',
+      stringValue: ''
+    },
+    {
+      flagId: '45743869',
+      boolValue: true
+    },
+    {
+      flagId: '45750526',
+      boolValue: true
+    },
+    {
+      flagId: '45750527',
+      intValue: 90
+    },
+    {
+      flagId: '45752213',
+      boolValue: false
+    },
+    {
+      flagId: '45760185',
+      boolValue: true
+    }
+  ]
+}
+Harness initialized.
+Harness started on ws://localhost:3001
+Available agents: alice, bob
+[Routing] Selected model: gemini-2.5-flash (Source: agent-router/override, Latency: 0ms)
+	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.5-flash
+Error when talking to Gemini API Full report available at: /tmp/gemini-client-error-Turn.run-sendMessageStream-2026-02-25T20-42-22-652Z.json Error: exception TypeError: fetch failed sending request
+    at file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:11550:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Models.generateContentStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:12859:24)
+    at async file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/loggingContentGenerator.js:143:26
+    at async retryWithBackoff (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/utils/retry.js:128:28)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:444:32)
+    at async GeminiChat.streamWithRetries (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:265:40)
+    at async Turn.run (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/turn.js:68:30)
+    at async GeminiClient.processTurn (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:478:26)
+    at async GeminiClient.sendMessageStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:578:20)
+[Routing] Selected model: gemini-2.5-flash (Source: agent-router/override, Latency: 0ms)
+	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.5-flash
+[Routing] Selected model: gemini-2.5-flash (Source: agent-router/override, Latency: 0ms)
+	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.5-flash
+Error when talking to Gemini API Full report available at: /tmp/gemini-client-error-Turn.run-sendMessageStream-2026-02-25T20-44-31-677Z.json Error: exception TypeError: fetch failed sending request
+    at file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:11550:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Models.generateContentStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:12859:24)
+    at async file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/loggingContentGenerator.js:143:26
+    at async retryWithBackoff (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/utils/retry.js:128:28)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:444:32)
+    at async GeminiChat.streamWithRetries (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:265:40)
+    at async Turn.run (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/turn.js:68:30)
+    at async GeminiClient.processTurn (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:478:26)
+    at async GeminiClient.sendMessageStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:578:20)
+Error when talking to Gemini API Full report available at: /tmp/gemini-client-error-Turn.run-sendMessageStream-2026-02-25T20-44-31-679Z.json Error: exception TypeError: fetch failed sending request
+    at file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:11550:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Models.generateContentStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:12859:24)
+    at async file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/loggingContentGenerator.js:143:26
+    at async retryWithBackoff (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/utils/retry.js:128:28)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:444:32)
+    at async GeminiChat.streamWithRetries (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:265:40)
+    at async Turn.run (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/turn.js:68:30)
+    at async GeminiClient.processTurn (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:478:26)
+    at async GeminiClient.sendMessageStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:578:20)
+[Routing] Selected model: gemini-2.5-flash (Source: agent-router/override, Latency: 0ms)
+	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.5-flash
+[Routing] Selected model: gemini-2.5-flash (Source: agent-router/override, Latency: 0ms)
+	[Routing] Reasoning: Routing bypassed by forced model directive. Using: gemini-2.5-flash
+Error when talking to Gemini API Full report available at: /tmp/gemini-client-error-Turn.run-sendMessageStream-2026-02-25T21-11-32-238Z.json Error: exception TypeError: fetch failed sending request
+    at file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:11550:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Models.generateContentStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:12859:24)
+    at async file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/loggingContentGenerator.js:143:26
+    at async retryWithBackoff (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/utils/retry.js:128:28)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:444:32)
+    at async GeminiChat.streamWithRetries (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:265:40)
+    at async Turn.run (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/turn.js:68:30)
+    at async GeminiClient.processTurn (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:478:26)
+    at async GeminiClient.sendMessageStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:578:20)
+Error when talking to Gemini API Full report available at: /tmp/gemini-client-error-Turn.run-sendMessageStream-2026-02-25T21-11-32-239Z.json Error: exception TypeError: fetch failed sending request
+    at file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:11550:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Models.generateContentStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/node_modules/@google/genai/dist/node/index.mjs:12859:24)
+    at async file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/loggingContentGenerator.js:143:26
+    at async retryWithBackoff (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/utils/retry.js:128:28)
+    at async GeminiChat.makeApiCallAndProcessStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:444:32)
+    at async GeminiChat.streamWithRetries (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/geminiChat.js:265:40)
+    at async Turn.run (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/turn.js:68:30)
+    at async GeminiClient.processTurn (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:478:26)
+    at async GeminiClient.sendMessageStream (file:///usr/local/google/home/jbarb/cliv2/gemini-cli/packages/core/dist/src/core/client.js:578:20)

@@ -2,6 +2,27 @@
   "sessionId": "agent-bob",
   "projectHash": "1e208fc85f2ce119bdb1b14ffe6ffb966f115bce335002ccadc98363c9442c06",
   "startTime": "2026-02-25T19:14:14.953Z",
-  "lastUpdated": "2026-02-25T19:14:14.953Z",
-  "messages": []
+  "lastUpdated": "2026-02-25T21:11:32.233Z",
+  "messages": [
+    {
+      "id": "19f26dcb-ac87-4446-beab-c80efb82c6fc",
+      "timestamp": "2026-02-25T20:44:31.672Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "hi"
+        }
+      ]
+    },
+    {
+      "id": "1839f9d0-7db9-4564-8acd-110b903b63e4",
+      "timestamp": "2026-02-25T21:11:32.232Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "?"
+        }
+      ]
+    }
+  ]
 }

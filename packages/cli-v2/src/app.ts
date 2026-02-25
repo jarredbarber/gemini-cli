@@ -216,7 +216,7 @@ export class App {
   }
 
   private handleCommand(command: string) {
-    const [cmd, ...args] = command.split(' ');
+    const [cmd, ...args] = command.trim().split(' ');
     switch (cmd) {
       case 'create':
         if (args[0]) {
@@ -463,7 +463,7 @@ export class App {
 
   start() {
     this.tui.addInputListener((data) => {
-      if (matchesKey(data, 'ctrl+c') || matchesKey(data, 'ctrl+d')) {
+      if (matchesKey(data, 'ctrl+c') || matchesKey(data, 'ctrl+d') || data === '\x03' || data === '\x04') {
         this.tui.stop();
         process.exit(0);
       }

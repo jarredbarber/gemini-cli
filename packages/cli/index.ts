@@ -35,22 +35,31 @@ process.on('uncaughtException', (error) => {
   process.exit(1);
 });
 
-main().catch(async (error) => {
-  await runExitCleanup();
+const args = process.argv.slice(2);
+if (args[0] === 'harness') {
+  import('../../packages/harness/dist/src/index.js');
+} else if (args[0] === 'legacy') {
+  main().catch(async (error) => {
+    await runExitCleanup();
 
-  if (error instanceof FatalError) {
-    let errorMessage = error.message;
-    if (!process.env['NO_COLOR']) {
-      errorMessage = `\x1b[31m${errorMessage}\x1b[0m`;
+    if (error instanceof FatalError) {
+      let errorMessage = error.message;
+      if (!process.env['NO_COLOR']) {
+        errorMessage = `\x1b[31m${errorMessage}\x1b[0m`;
+      }
+      writeToStderr(errorMessage + '\n');
+      process.exit(error.exitCode);
     }
-    writeToStderr(errorMessage + '\n');
-    process.exit(error.exitCode);
-  }
-  writeToStderr('An unexpected critical error occurred:');
-  if (error instanceof Error) {
-    writeToStderr(error.stack + '\n');
-  } else {
-    writeToStderr(String(error) + '\n');
-  }
-  process.exit(1);
-});
+    writeToStderr('An unexpected critical error occurred:');
+    if (error instanceof Error) {
+      writeToStderr(error.stack + '\n');
+    } else {
+      writeToStderr(String(error) + '\n');
+    }
+    process.exit(1);
+  });
+} else {
+  // Default to connecting to the new TUI
+  import('../../packages/cli-v2/dist/index.js');
+}
+

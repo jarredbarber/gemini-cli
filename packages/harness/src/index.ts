@@ -10,6 +10,10 @@ import { loadConfig, type HarnessConfig } from './config.js';
 import { AgentRunner } from './agentRunner.js';
 import { MessagingTool, ListAgentsTool } from './messagingTool.js';
 import path from 'node:path';
+import * as os from 'node:os';
+
+import * as dotenv from 'dotenv';
+dotenv.config({ path: path.join(os.homedir(), '.gemini', '.env') });
 
 import * as fs from 'node:fs';
 
@@ -286,7 +290,11 @@ class Harness {
 
 async function main() {
   console.log('Starting harness...');
-  const configPath = process.argv[2] || 'harness.yaml';
+  const harnessIndex = process.argv.indexOf('harness');
+  const configPath =
+    harnessIndex !== -1 && process.argv[harnessIndex + 1]
+      ? process.argv[harnessIndex + 1]
+      : 'harness.yaml';
 
   console.log(`Loading config from ${configPath}...`);
   const config = loadConfig(path.resolve(configPath));
