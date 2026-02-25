@@ -107,7 +107,23 @@ export class App {
               );
             }
           } else if (targetAgent === '[ALL]') {
-            this.addError('Cannot send message to [ALL]. Use @agent to route.');
+            this.addUserMessage(
+              this.multiplexedSession,
+              `${chalk.bold.green(`[BROADCAST]`)}: ${question}`,
+            );
+
+            for (const [name, session] of this.sessions.entries()) {
+              if (name !== '[ALL]') {
+                this.addUserMessage(session, question);
+                this.ws.send(
+                  JSON.stringify({
+                    type: 'ask',
+                    agent: name,
+                    question,
+                  }),
+                );
+              }
+            }
           } else {
             this.addError(`Unknown agent: ${targetAgent}`);
           }
